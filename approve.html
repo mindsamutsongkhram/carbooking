@@ -308,7 +308,6 @@
       </div>
     </div>
   </div>
-
   <!-- Edit Modal -->
   <div class="modal-overlay" id="editModal">
     <div class="modal">
@@ -392,7 +391,7 @@
     // ============================================================
     //  ⚙️  ตั้งค่า URL เดียวกับ index.html
     // ============================================================
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkWK3XiqS0QfDWrOnmSmsWZ2wJIn4xGrlyXV2-eC7jlhCymNmPeiG-eXvkPjLnR7L9/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxs5cL_Axznhv-hfXz5LV-2tnug5oEWsasBCPqJBZlf3eMHWe59t-Lvuh2nGQGRnIXM/exec';
     // ============================================================
 
     const WORKERS = [
@@ -412,7 +411,7 @@
     let currentFilter = 'all';
     let rejectTargetId = null;
 
-    // ── Utils ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Utils ────────────────────────────────────────────────────
 
     function thaiToISO(thaiDate) {
       // "27/06/2568" → "2025-06-27"
@@ -465,7 +464,7 @@
       });
     }
 
-    // ── Load & Render ──────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Load & Render ────────────────────────────────────────────
 
     async function loadBookings() {
       const container = document.getElementById('cardsContainer');
@@ -516,7 +515,6 @@
       }
       container.innerHTML = list.map(b => cardHTML(b)).join('');
     }
-
     function cardHTML(b) {
       const sc = statusClass(b.status);
       const bc = badgeClass(b.status);
@@ -563,7 +561,7 @@
       </div>`;
     }
 
-    // ── Actions ────────────────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Actions ──────────────────────────────────────────────────
 
     async function doApprove(id) {
       try {
@@ -619,6 +617,7 @@
       document.getElementById('editPurpose').value     = b.purpose;
       document.getElementById('editNote').value        = b.note || '';
 
+      // Populate worker dropdown
       const ws = document.getElementById('editWorker');
       ws.innerHTML = '<option value="">-- เลือกชื่อ --</option>';
       WORKERS.forEach((w, i) => {
@@ -670,6 +669,7 @@
       });
       try {
         await fetch(SCRIPT_URL + '?' + params, { mode: 'no-cors' });
+        // optimistic update
         const b = allBookings.find(x => x.id === parseInt(id));
         if (b) {
           b.fullname    = document.getElementById('editFullname').value;
@@ -693,8 +693,8 @@
       } catch(e) { showToast('❌', 'เกิดข้อผิดพลาด', e.message, true); }
     }
 
-    // ── Init ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Init ─────────────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', loadBookings);
   </script>
 </body>
-</html>
+  </html>
