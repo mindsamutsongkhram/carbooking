@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบอนุมัติการจองรถ | สำนักงานอุตสาหกรรมจังหวัด</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Segoe UI', sans-serif;
+      background: #f5f3ff;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .top-bar {
+      background: linear-gradient(90deg, #4c1d95, #7c3aed);
+      color: #fff; padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(76,29,149,0.3);
+    }
+    .top-bar .brand { display: flex; align-items: center; gap: 12px; }
+    .top-bar .brand-icon { font-size: 24px; }
+    .top-bar h1 { font-size: 1.1rem; font-weight: 700; }
+    .top-bar p  { font-size: 0.8rem; opacity: 0.8; }
+    .btn-refresh {
+      background: rgba(255,255,255,0.2); color: #fff;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 8px;
+      padding: 8px 16px; cursor: pointer; font-family: inherit;
+      font-size: 0.88rem; transition: background 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-refresh:hover { background: rgba(255,255,255,0.3); }
+    .btn-home {
+      background: transparent; color: rgba(255,255,255,0.75);
+      border: none; cursor: pointer; font-size: 0.82rem; font-family: inherit;
+      text-decoration: underline; margin-right: 12px;
+    }
+    .btn-home:hover { color: #fff; }
+
+    /* ── Stats ── */
+    .stats {
+      display: flex; gap: 12px; padding: 20px 24px 0;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: #fff; border-radius: 12px;
+      padding: 14px 16px; text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-top: 4px solid #ddd6fe;
+    }
+    .stat-card.pending  { border-top-color: #fbbf24; }
+    .stat-card.approved { border-top-color: #34d399; }
+    .stat-card.rejected { border-top-color: #f87171; }
+    .stat-card.cancelled{ border-top-color: #9ca3af; }
+    .stat-card .num { font-size: 1.8rem; font-weight: 700; color: #4c1d95; }
+    .stat-card .lbl { font-size: 0.78rem; color: #6b7280; margin-top: 2px; }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex; gap: 8px; padding: 16px 24px;
+      flex-wrap: wrap; align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 16px; border-radius: 20px; border: 1.5px solid #ddd6fe;
+      background: #fff; color: #6d28d9; cursor: pointer;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { background: #ede9fe; }
+    .filter-btn.active { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+
+    /* ── Cards ── */
+    .cards-container {
+      padding: 0 24px 32px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .booking-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      overflow: hidden; border-left: 5px solid #ddd6fe;
+      transition: box-shadow 0.2s;
+    }
+    .booking-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+    .booking-card.pending  { border-left-color: #fbbf24; }
+    .booking-card.approved { border-left-color: #34d399; }
+    .booking-card.rejected { border-left-color: #f87171; }
+    .booking-card.cancelled{ border-left-color: #9ca3af; }
+
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 10px; border-bottom: 1px solid #f3f0ff;
+    }
+    .card-seq { font-size: 0.78rem; color: #9ca3af; }
+    .card-seq strong { font-size: 0.9rem; color: #4c1d95; }
+    .card-ts  { font-size: 0.75rem; color: #9ca3af; }
+    .status-badge {
+      padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+    }
+    .badge-pending  { background: #fef9c3; color: #713f12; }
+    .badge-approved { background: #dcfce7; color: #14532d; }
+    .badge-rejected { background: #fee2e2; color: #7f1d1d; }
+    .badge-cancelled{ background: #f3f4f6; color: #6b7280; }
+
+    .card-body { padding: 14px 20px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-bottom: 10px; }
+    .info-row  { font-size: 0.85rem; color: #374151; display: flex; gap: 6px; align-items: flex-start; }
+    .info-row .label { color: #9ca3af; min-width: 70px; font-size: 0.78rem; flex-shrink: 0; }
+    .info-row.full   { grid-column: 1 / -1; }
+
+    .approval-note {
+      background: #faf5ff; border: 1px solid #ede9fe; border-radius: 8px;
+      padding: 8px 12px; margin-top: 8px; font-size: 0.82rem; color: #6d28d9;
+    }
+
+    .card-actions {
+      padding: 12px 20px; background: #faf5ff;
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+
+    .btn { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer;
+           font-family: inherit; font-size: 0.88rem; font-weight: 600; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.85; }
+    .btn-approve  { background: #4ade80; color: #14532d; }
+    .btn-reject   { background: #f87171; color: #7f1d1d; }
+    .btn-edit     { background: #a78bfa; color: #4c1d95; }
+    .btn-cancel   { background: #e5e7eb; color: #374151; }
+
+    /* ── Empty / Loading ── */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: #9ca3af;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; }
+
+    .loading {
+      text-align: center; padding: 40px; color: #7c3aed;
+    }
+    .spin {
+      display: inline-block; width: 32px; height: 32px;
+      border: 3px solid #ede9fe; border-top-color: #7c3aed;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 1000;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px;
+      width: 100%; max-width: 560px; max-height: 90vh;
+      overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      background: linear-gradient(90deg, #4c1d95, #7c3aed);
+      color: #fff; padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-header h3 { font-size: 1rem; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; color: #fff; font-size: 20px;
+      cursor: pointer; line-height: 1;
+    }
+    .modal-body  { padding: 24px; }
+    .modal-footer{ padding: 16px 24px; border-top: 1px solid #f3f0ff;
+                   display: flex; gap: 10px; justify-content: flex-end; }
+
+    .form-group  { margin-bottom: 16px; }
+    label        { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    label .req   { color: #e53e3e; }
+    input[type="text"], input[type="date"], input[type="time"],
+    input[type="tel"], input[type="number"], textarea, select {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid #ddd6fe; border-radius: 8px;
+      font-size: 0.9rem; font-family: inherit; color: #2d3748;
+      background: #faf5ff; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .row { display: flex; gap: 12px; }
+    .col { flex: 1; min-width: 0; }
+    .date-time-row { display: flex; gap: 8px; }
+    .date-time-row .dc { flex: 3; }
+    .date-time-row .tc { flex: 2; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #4c1d95, #7c3aed); color: #fff;
+      border: none; border-radius: 8px; padding: 10px 24px;
+      font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary {
+      background: #f3f4f6; color: #374151;
+      border: none; border-radius: 8px; padding: 10px 24px;
+      font-family: inherit; font-size: 0.9rem; cursor: pointer;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+      background: #fff; border-left: 5px solid #7c3aed; border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 14px 20px; min-width: 280px; z-index: 2000;
+      display: none; align-items: center; gap: 10px;
+    }
+    .toast.show  { display: flex; animation: tSlide 0.3s ease; }
+    .toast.error { border-left-color: #e53e3e; }
+    .toast-icon  { font-size: 20px; }
+    .toast-msg strong { display: block; font-size: 0.9rem; }
+    .toast-msg span   { font-size: 0.8rem; color: #718096; }
+    @keyframes tSlide {
+      from { top: 0; opacity: 0; }
+      to   { top: 24px; opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .stats { gap: 8px; }
+      .stat-card .num { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🏛️</div>
+      <div>
+        <h1>ระบบอนุมัติการจองรถ</h1>
+        <p>สำนักงานอุตสาหกรรมจังหวัด</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;">
+      <button class="btn-home" onclick="location.href='index.html'">← กลับหน้าจอง</button>
+      <button class="btn-refresh" id="refreshBtn" onclick="loadBookings()">🔄 รีเฟรช</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card pending">
+      <div class="num" id="cntPending">—</div>
+      <div class="lbl">รอการอนุมัติ</div>
+    </div>
+    <div class="stat-card approved">
+      <div class="num" id="cntApproved">—</div>
+      <div class="lbl">อนุมัติแล้ว</div>
+    </div>
+    <div class="stat-card rejected">
+      <div class="num" id="cntRejected">—</div>
+      <div class="lbl">ไม่อนุมัติ</div>
+    </div>
+    <div class="stat-card cancelled">
+      <div class="num" id="cntCancelled">—</div>
+      <div class="lbl">ยกเลิก</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all"       onclick="setFilter(this,'all')">ทั้งหมด</button>
+    <button class="filter-btn"        data-filter="รอการอนุมัติ" onclick="setFilter(this,'รอการอนุมัติ')">รอการอนุมัติ</button>
+    <button class="filter-btn"        data-filter="อนุมัติแล้ว"  onclick="setFilter(this,'อนุมัติแล้ว')">อนุมัติแล้ว</button>
+    <button class="filter-btn"        data-filter="ไม่อนุมัติ"   onclick="setFilter(this,'ไม่อนุมัติ')">ไม่อนุมัติ</button>
+    <button class="filter-btn"        data-filter="ยกเลิก"       onclick="setFilter(this,'ยกเลิก')">ยกเลิก</button>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-container" id="cardsContainer">
+    <div class="loading"><div class="spin"></div><p style="margin-top:12px;">กำลังโหลดข้อมูล...</p></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-icon" id="toastIcon">✅</div>
+    <div class="toast-msg">
+      <strong id="toastTitle"></strong>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>❌ ระบุเหตุผลที่ไม่อนุมัติ</h3>
+        <button class="modal-close" onclick="closeModal('rejectModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>เหตุผล <span class="req">*</span></label>
+          <textarea id="rejectNote" placeholder="ระบุเหตุผลที่ไม่อนุมัติ..." rows="4"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('rejectModal')">ยกเลิก</button>
+        <button class="btn-primary" style="background:linear-gradient(90deg,#dc2626,#f87171);" onclick="submitReject()">ยืนยันไม่อนุมัติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ แก้ไขข้อมูลการจอง</h3>
+        <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId" />
+        <div class="form-group">
+          <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+          <select id="editWorker">
+            <option value="">-- เลือกชื่อ --</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="col form-group">
+            <label>ชื่อ-นามสกุล</label>
+            <input type="text" id="editFullname" readonly style="background:#f3f0ff;" />
+          </div>
+          <div class="col form-group">
+            <label>ตำแหน่ง</label>
+            <input type="text" id="editPosition" readonly style="background:#f3f0ff;" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col form-group">
+            <label>เบอร์โทร</label>
+            <input type="tel" id="editPhone" readonly style="background:#f3f0ff;" />
+          </div>
+          <div class="col form-group">
+            <label>ผู้โดยสาร</label>
+            <input type="number" id="editPassengers" min="1" max="20" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col form-group">
+            <label>ทะเบียนรถ</label>
+            <select id="editCar"></select>
+          </div>
+          <div class="col form-group">
+            <label>คนขับ</label>
+            <select id="editDriver"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>วันที่-เวลาออกเดินทาง</label>
+          <div class="date-time-row">
+            <div class="dc"><input type="date" id="editDepartDate" /></div>
+            <div class="tc"><input type="time" id="editDepartTime" /></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>วันที่-เวลากลับ</label>
+          <div class="date-time-row">
+            <div class="dc"><input type="date" id="editReturnDate" /></div>
+            <div class="tc"><input type="time" id="editReturnTime" /></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>สถานที่ปลายทาง</label>
+          <input type="text" id="editDestination" />
+        </div>
+        <div class="form-group">
+          <label>วัตถุประสงค์</label>
+          <textarea id="editPurpose"></textarea>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ</label>
+          <input type="text" id="editNote" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('editModal')">ยกเลิก</button>
+        <button class="btn-primary" onclick="submitEdit()">บันทึกการแก้ไข</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    //  ⚙️  ตั้งค่า URL เดียวกับ index.html
+    // ============================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkWK3XiqS0QfDWrOnmSmsWZ2wJIn4xGrlyXV2-eC7jlhCymNmPeiG-eXvkPjLnR7L9/exec';
+    // ============================================================
+
+    const WORKERS = [
+      { name: 'นางสาวลัดดาวัลย์ สันติภิญโญเลิศ', position: 'อสจ.',     phone: '087-000-0028' },
+      { name: 'นายธนาธิป เพชรสุด',                position: 'หก.นผ.',   phone: '063-068-5189' },
+      { name: 'นางวิลาวัณย์ ขจรศรี',              position: 'นวค.ปก.',  phone: '092-258-8759' },
+      { name: 'นางสาวศศิณัฏฐ์ แจ้งประจักษ์',      position: 'จพง.ชง.', phone: '089-546-2971' },
+      { name: 'นางสาวพัชรนันท์ อติกานต์ไพศาล',    position: 'จพส.ชง.', phone: '092-259-9262' },
+      { name: 'นายปิติ เลี้ยงอำนวย',              position: 'หก.รอ.',   phone: '093-594-5364' },
+      { name: 'นายศรายุทธ แก้วคง',                position: 'จตร.ชง.', phone: '089-451-7627' },
+      { name: 'นางเกสรา ไชยรส',                   position: 'หก.สอ.',   phone: '094-905-4642' },
+    ];
+    const CARS    = ['6ขฒ 8303 กรุงเทพมหานคร','กค 309 สมุทรสงคราม','กข 8152 สมุทรสงคราม','นข 881 สมุทรสงคราม'];
+    const DRIVERS = ['นายวุฒิชัย ขันกำเหนิด','นายเชวงศักดิ์ ลังภูรี'];
+
+    let allBookings  = [];
+    let currentFilter = 'all';
+    let rejectTargetId = null;
+
+    // ── Utils ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    function thaiToISO(thaiDate) {
+      // "27/06/2568" → "2025-06-27"
+      if (!thaiDate) return '';
+      const parts = String(thaiDate).split('/');
+      if (parts.length !== 3) return '';
+      const [d, m, y] = parts;
+      const year = parseInt(y) - 543;
+      return year + '-' + m.padStart(2,'0') + '-' + d.padStart(2,'0');
+    }
+
+    function statusClass(status) {
+      if (status === 'รอการอนุมัติ') return 'pending';
+      if (status === 'อนุมัติแล้ว')  return 'approved';
+      if (status === 'ไม่อนุมัติ')   return 'rejected';
+      if (status === 'ยกเลิก')       return 'cancelled';
+      return '';
+    }
+
+    function badgeClass(status) {
+      if (status === 'รอการอนุมัติ') return 'badge-pending';
+      if (status === 'อนุมัติแล้ว')  return 'badge-approved';
+      if (status === 'ไม่อนุมัติ')   return 'badge-rejected';
+      if (status === 'ยกเลิก')       return 'badge-cancelled';
+      return '';
+    }
+
+    function showToast(icon, title, msg, isError) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent  = icon;
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent   = msg;
+      t.className = 'toast show' + (isError ? ' error' : '');
+      t.style.borderLeftColor = isError ? '#e53e3e' : '#7c3aed';
+      setTimeout(() => t.classList.remove('show'), 4000);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function populateSelect(id, items, addEmpty) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '';
+      if (addEmpty) {
+        const o = document.createElement('option'); o.value = ''; o.textContent = '-- เลือก --'; sel.appendChild(o);
+      }
+      items.forEach(item => {
+        const o = document.createElement('option'); o.value = o.textContent = item; sel.appendChild(o);
+      });
+    }
+
+    // ── Load & Render ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    async function loadBookings() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '<div class="loading"><div class="spin"></div><p style="margin-top:12px;">กำลังโหลดข้อมูล...</p></div>';
+      document.getElementById('refreshBtn').disabled = true;
+      try {
+        const res  = await fetch(SCRIPT_URL + '?action=list');
+        const data = await res.json();
+        allBookings = (data.bookings || []).reverse(); // newest first
+        updateStats();
+        renderBookings();
+      } catch (err) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">⚠️</div>
+            <p style="color:#dc2626;">โหลดข้อมูลไม่สำเร็จ</p>
+            <p style="font-size:0.82rem;margin-top:8px;color:#9ca3af;">${err.message}</p>
+            <p style="font-size:0.8rem;margin-top:6px;color:#9ca3af;">ตรวจสอบว่า SCRIPT_URL ถูกต้อง และ Apps Script ถูก Deploy ใหม่แล้ว</p>
+          </div>`;
+      } finally {
+        document.getElementById('refreshBtn').disabled = false;
+      }
+    }
+
+    function updateStats() {
+      const count = (s) => allBookings.filter(b => b.status === s).length;
+      document.getElementById('cntPending').textContent  = count('รอการอนุมัติ');
+      document.getElementById('cntApproved').textContent = count('อนุมัติแล้ว');
+      document.getElementById('cntRejected').textContent = count('ไม่อนุมัติ');
+      document.getElementById('cntCancelled').textContent= count('ยกเลิก');
+    }
+
+    function setFilter(btn, filter) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = filter;
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const list = currentFilter === 'all'
+        ? allBookings
+        : allBookings.filter(b => b.status === currentFilter);
+      const container = document.getElementById('cardsContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>ไม่มีรายการในหมวดนี้</p></div>`;
+        return;
+      }
+      container.innerHTML = list.map(b => cardHTML(b)).join('');
+    }
+
+    function cardHTML(b) {
+      const sc = statusClass(b.status);
+      const bc = badgeClass(b.status);
+      const isPending  = b.status === 'รอการอนุมัติ';
+      const isApproved = b.status === 'อนุมัติแล้ว';
+
+      const actions = isPending
+        ? `<button class="btn btn-approve"  onclick="doApprove(${b.id})">✅ อนุมัติ</button>
+           <button class="btn btn-reject"   onclick="openRejectModal(${b.id})">❌ ไม่อนุมัติ</button>`
+        : isApproved
+        ? `<button class="btn btn-edit"     onclick="openEditModal(${b.id})">✏️ แก้ไข</button>
+           <button class="btn btn-cancel"   onclick="doCancel(${b.id})">🚫 ยกเลิก</button>`
+        : '';
+
+      const noteRow = (b.approvalNote || b.updatedAt)
+        ? `<div class="approval-note">
+             ${b.approvalNote ? '💬 ' + b.approvalNote + '<br>' : ''}
+             ${b.updatedAt ? '<span style="font-size:0.75rem;color:#9ca3af;">อัปเดต: ' + b.updatedAt + '</span>' : ''}
+           </div>` : '';
+
+      return `
+      <div class="booking-card ${sc}" id="card-${b.id}">
+        <div class="card-top">
+          <div><span class="card-seq">คำขอ #<strong>${b.seq || b.id - 1}</strong></span> &nbsp;
+               <span class="card-ts">${b.timestamp}</span></div>
+          <span class="status-badge ${bc}">${b.status}</span>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-row"><span class="label">👤 ผู้จอง</span><span>${b.fullname} (${b.position})</span></div>
+            <div class="info-row"><span class="label">📞 โทร</span><span>${b.phone}</span></div>
+            <div class="info-row"><span class="label">🚗 รถ</span><span>${b.car}</span></div>
+            <div class="info-row"><span class="label">🧑‍✈️ คนขับ</span><span>${b.driver}</span></div>
+            <div class="info-row"><span class="label">📅 ออก</span><span>${b.departDate} ${b.departTime}</span></div>
+            <div class="info-row"><span class="label">📅 กลับ</span><span>${b.returnDate} ${b.returnTime}</span></div>
+            <div class="info-row full"><span class="label">📍 ปลายทาง</span><span>${b.destination}</span></div>
+            <div class="info-row full"><span class="label">📋 วัตถุประสงค์</span><span>${b.purpose}</span></div>
+            ${b.note ? `<div class="info-row full"><span class="label">🗒️ หมายเหตุ</span><span>${b.note}</span></div>` : ''}
+            <div class="info-row"><span class="label">👥 ผู้โดยสาร</span><span>${b.passengers} คน</span></div>
+          </div>
+          ${noteRow}
+        </div>
+        ${actions ? `<div class="card-actions">${actions}</div>` : ''}
+      </div>`;
+    }
+
+    // ── Actions ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    async function doApprove(id) {
+      try {
+        await fetch(SCRIPT_URL + '?action=approve&id=' + id, { mode: 'no-cors' });
+        const b = allBookings.find(x => x.id === id);
+        if (b) { b.status = 'อนุมัติแล้ว'; b.updatedAt = new Date().toLocaleString('th-TH'); }
+        updateStats(); renderBookings();
+        showToast('✅', 'อนุมัติสำเร็จ', 'บันทึกลง Google Sheets แล้ว', false);
+      } catch(e) { showToast('❌', 'เกิดข้อผิดพลาด', e.message, true); }
+    }
+
+    function openRejectModal(id) {
+      rejectTargetId = id;
+      document.getElementById('rejectNote').value = '';
+      document.getElementById('rejectModal').classList.add('show');
+    }
+
+    async function submitReject() {
+      const note = document.getElementById('rejectNote').value.trim();
+      if (!note) { alert('กรุณาระบุเหตุผล'); return; }
+      try {
+        await fetch(SCRIPT_URL + '?action=reject&id=' + rejectTargetId + '&note=' + encodeURIComponent(note), { mode: 'no-cors' });
+        const b = allBookings.find(x => x.id === rejectTargetId);
+        if (b) { b.status = 'ไม่อนุมัติ'; b.approvalNote = note; b.updatedAt = new Date().toLocaleString('th-TH'); }
+        closeModal('rejectModal');
+        updateStats(); renderBookings();
+        showToast('✅', 'บันทึกแล้ว', 'ส่งการแจ้งเตือนไม่อนุมัติแล้ว', false);
+      } catch(e) { showToast('❌', 'เกิดข้อผิดพลาด', e.message, true); }
+    }
+
+    async function doCancel(id) {
+      if (!confirm('ยืนยันการยกเลิกการจองนี้?')) return;
+      try {
+        await fetch(SCRIPT_URL + '?action=cancel&id=' + id, { mode: 'no-cors' });
+        const b = allBookings.find(x => x.id === id);
+        if (b) { b.status = 'ยกเลิก'; b.updatedAt = new Date().toLocaleString('th-TH'); }
+        updateStats(); renderBookings();
+        showToast('✅', 'ยกเลิกแล้ว', '', false);
+      } catch(e) { showToast('❌', 'เกิดข้อผิดพลาด', e.message, true); }
+    }
+
+    function openEditModal(id) {
+      const b = allBookings.find(x => x.id === id);
+      if (!b) return;
+
+      document.getElementById('editId').value = id;
+      document.getElementById('editPassengers').value  = b.passengers;
+      document.getElementById('editDepartDate').value  = thaiToISO(b.departDate);
+      document.getElementById('editDepartTime').value  = b.departTime;
+      document.getElementById('editReturnDate').value  = thaiToISO(b.returnDate);
+      document.getElementById('editReturnTime').value  = b.returnTime;
+      document.getElementById('editDestination').value = b.destination;
+      document.getElementById('editPurpose').value     = b.purpose;
+      document.getElementById('editNote').value        = b.note || '';
+
+      const ws = document.getElementById('editWorker');
+      ws.innerHTML = '<option value="">-- เลือกชื่อ --</option>';
+      WORKERS.forEach((w, i) => {
+        const o = document.createElement('option');
+        o.value = i;
+        o.textContent = w.name + ' (' + w.position + ')';
+        if (w.name === b.fullname) o.selected = true;
+        ws.appendChild(o);
+      });
+      document.getElementById('editFullname').value = b.fullname;
+      document.getElementById('editPosition').value = b.position;
+      document.getElementById('editPhone').value    = b.phone;
+
+      populateSelect('editCar',    CARS,    true);
+      populateSelect('editDriver', DRIVERS, true);
+      document.getElementById('editCar').value    = b.car;
+      document.getElementById('editDriver').value = b.driver;
+
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    document.getElementById('editWorker').addEventListener('change', function() {
+      const w = WORKERS[this.value];
+      if (w) {
+        document.getElementById('editFullname').value = w.name;
+        document.getElementById('editPosition').value = w.position;
+        document.getElementById('editPhone').value    = w.phone;
+      }
+    });
+
+    async function submitEdit() {
+      const id = document.getElementById('editId').value;
+      const params = new URLSearchParams({
+        action:      'edit',
+        id:          id,
+        fullname:    document.getElementById('editFullname').value,
+        position:    document.getElementById('editPosition').value,
+        phone:       document.getElementById('editPhone').value,
+        passengers:  document.getElementById('editPassengers').value,
+        car:         document.getElementById('editCar').value,
+        driver:      document.getElementById('editDriver').value,
+        departDate:  document.getElementById('editDepartDate').value,
+        departTime:  document.getElementById('editDepartTime').value,
+        returnDate:  document.getElementById('editReturnDate').value,
+        returnTime:  document.getElementById('editReturnTime').value,
+        destination: document.getElementById('editDestination').value,
+        purpose:     document.getElementById('editPurpose').value,
+        note:        document.getElementById('editNote').value,
+      });
+      try {
+        await fetch(SCRIPT_URL + '?' + params, { mode: 'no-cors' });
+        const b = allBookings.find(x => x.id === parseInt(id));
+        if (b) {
+          b.fullname    = document.getElementById('editFullname').value;
+          b.position    = document.getElementById('editPosition').value;
+          b.phone       = document.getElementById('editPhone').value;
+          b.passengers  = document.getElementById('editPassengers').value;
+          b.car         = document.getElementById('editCar').value;
+          b.driver      = document.getElementById('editDriver').value;
+          b.departDate  = document.getElementById('editDepartDate').value.split('-').reverse().map((v,i)=>i===2?String(parseInt(v)+543):v).join('/');
+          b.departTime  = document.getElementById('editDepartTime').value;
+          b.returnDate  = document.getElementById('editReturnDate').value.split('-').reverse().map((v,i)=>i===2?String(parseInt(v)+543):v).join('/');
+          b.returnTime  = document.getElementById('editReturnTime').value;
+          b.destination = document.getElementById('editDestination').value;
+          b.purpose     = document.getElementById('editPurpose').value;
+          b.note        = document.getElementById('editNote').value;
+          b.updatedAt   = new Date().toLocaleString('th-TH');
+        }
+        closeModal('editModal');
+        renderBookings();
+        showToast('✅', 'แก้ไขสำเร็จ', 'ข้อมูลถูกอัปเดตแล้ว', false);
+      } catch(e) { showToast('❌', 'เกิดข้อผิดพลาด', e.message, true); }
+    }
+
+    // ── Init ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', loadBookings);
+  </script>
+</body>
+</html>
