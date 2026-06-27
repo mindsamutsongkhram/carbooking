@@ -9,47 +9,33 @@
 
     body {
       font-family: 'Sarabun', 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #1a3a6b 0%, #0d5c8a 50%, #1a7a9a 100%);
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #7c3aed 100%);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: flex; flex-direction: column; align-items: center;
       padding: 24px 16px 48px;
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 28px;
-      color: #fff;
-    }
+    .header { text-align: center; margin-bottom: 28px; color: #fff; }
     .header .logo-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; margin-bottom: 10px;
     }
     .header .logo-icon {
       width: 56px; height: 56px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
+      background: rgba(255,255,255,0.2); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
     }
     .header h1 { font-size: 1.7rem; font-weight: 700; }
     .header p  { font-size: 1rem; opacity: 0.85; margin-top: 4px; }
 
     .card {
-      background: #fff;
-      border-radius: 20px;
+      background: #fff; border-radius: 20px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-      width: 100%; max-width: 700px;
-      overflow: hidden;
+      width: 100%; max-width: 700px; overflow: hidden;
     }
     .card-header {
-      background: linear-gradient(90deg, #1a3a6b, #0d5c8a);
-      color: #fff;
-      padding: 20px 32px;
+      background: linear-gradient(90deg, #4c1d95, #7c3aed);
+      color: #fff; padding: 20px 32px;
       display: flex; align-items: center; gap: 12px;
     }
     .card-header .icon { font-size: 24px; }
@@ -58,10 +44,10 @@
     .card-body { padding: 32px; }
 
     .section-title {
-      font-size: 0.78rem; font-weight: 700;
-      color: #0d5c8a; text-transform: uppercase; letter-spacing: 0.08em;
+      font-size: 0.78rem; font-weight: 700; color: #7c3aed;
+      text-transform: uppercase; letter-spacing: 0.08em;
       margin-bottom: 14px; padding-bottom: 6px;
-      border-bottom: 2px solid #e8f0fe;
+      border-bottom: 2px solid #ede9fe;
       display: flex; align-items: center; gap: 8px;
     }
     .section { margin-bottom: 28px; }
@@ -69,39 +55,32 @@
     .col { flex: 1; min-width: 0; }
     .form-group { margin-bottom: 18px; }
 
-    label {
-      display: block; font-size: 0.88rem; font-weight: 600;
-      color: #2d3748; margin-bottom: 6px;
-    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; color: #2d3748; margin-bottom: 6px; }
     label .req { color: #e53e3e; margin-left: 2px; }
 
     input[type="text"], input[type="date"], input[type="time"],
     input[type="tel"], input[type="number"], textarea, select {
       width: 100%; padding: 10px 14px;
-      border: 1.5px solid #cbd5e0; border-radius: 10px;
+      border: 1.5px solid #ddd6fe; border-radius: 10px;
       font-size: 0.95rem; font-family: inherit; color: #2d3748;
-      background: #f8fafc;
+      background: #faf5ff;
       transition: border-color 0.2s, box-shadow 0.2s; outline: none;
     }
     input:focus, textarea:focus, select:focus {
-      border-color: #0d5c8a;
-      box-shadow: 0 0 0 3px rgba(13,92,138,0.12);
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
       background: #fff;
     }
-    input[readonly] { background: #eef2f7; color: #555; cursor: not-allowed; }
+    input[readonly] { background: #f3f0ff; color: #555; cursor: not-allowed; }
     textarea { resize: vertical; min-height: 80px; }
 
     .date-time-row { display: flex; gap: 10px; }
     .date-time-row .date-col { flex: 3; }
     .date-time-row .time-col { flex: 2; }
 
-    .field-hint { font-size: 0.78rem; color: #718096; margin-top: 4px; }
-    .field-hint.ok  { color: #38a169; }
-    .field-hint.err { color: #e53e3e; }
-
     .btn-submit {
       width: 100%; padding: 14px;
-      background: linear-gradient(90deg, #1a3a6b, #0d5c8a);
+      background: linear-gradient(90deg, #4c1d95, #7c3aed);
       color: #fff; border: none; border-radius: 12px;
       font-size: 1.05rem; font-weight: 700; font-family: inherit;
       cursor: pointer; transition: opacity 0.2s, transform 0.1s;
@@ -113,7 +92,7 @@
 
     .toast {
       position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
-      background: #fff; border-left: 5px solid #38a169; border-radius: 12px;
+      background: #fff; border-left: 5px solid #7c3aed; border-radius: 12px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.18);
       padding: 16px 24px; min-width: 300px; z-index: 9999;
       display: none; align-items: center; gap: 12px;
@@ -144,6 +123,15 @@
     }
     .config-warning.show { display: block; }
 
+    .approve-link {
+      text-align: center; margin-top: 20px;
+    }
+    .approve-link a {
+      color: rgba(255,255,255,0.75); font-size: 0.85rem;
+      text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,0.4);
+    }
+    .approve-link a:hover { color: #fff; }
+
     @media (max-width: 540px) {
       .row { flex-direction: column; }
       .card-body { padding: 20px; }
@@ -154,7 +142,7 @@
 
   <div class="header">
     <div class="logo-bar">
-      <div class="logo-icon">&#127963;&#65039;</div>
+      <div class="logo-icon">🏛️</div>
       <div>
         <h1>สำนักงานอุตสาหกรรมจังหวัด</h1>
         <p>ระบบจองรถยนต์ราชการ</p>
@@ -163,7 +151,7 @@
   </div>
 
   <div class="toast" id="toast">
-    <div class="toast-icon" id="toastIcon">&#9989;</div>
+    <div class="toast-icon" id="toastIcon">✅</div>
     <div class="toast-text">
       <strong id="toastTitle"></strong>
       <span id="toastMsg"></span>
@@ -172,7 +160,7 @@
 
   <div class="card">
     <div class="card-header">
-      <span class="icon">&#128663;</span>
+      <span class="icon">🚗</span>
       <div>
         <h2>แบบฟอร์มขอใช้รถยนต์</h2>
         <span>กรุณากรอกข้อมูลให้ครบถ้วน</span>
@@ -181,13 +169,13 @@
     <div class="card-body">
 
       <div class="config-warning" id="configWarning">
-        &#9888;&#65039; ยังไม่ได้ตั้งค่า Google Apps Script URL
+        ⚠️ ยังไม่ได้ตั้งค่า Google Apps Script URL — กรุณาแก้ไขตัวแปร <code>SCRIPT_URL</code> ก่อนใช้งานจริง
       </div>
 
       <form id="bookingForm" novalidate>
 
         <div class="section">
-          <div class="section-title">&#128100; ผู้ขอใช้รถ</div>
+          <div class="section-title">👤 ผู้ขอใช้รถ</div>
           <div class="form-group">
             <label>เลือกชื่อผู้ขอใช้รถ <span class="req">*</span></label>
             <select id="workerSelect" required>
@@ -217,7 +205,7 @@
         </div>
 
         <div class="section">
-          <div class="section-title">&#128665; รถยนต์และคนขับ</div>
+          <div class="section-title">🚙 รถยนต์และคนขับ</div>
           <div class="row">
             <div class="col form-group">
               <label>ทะเบียนรถ <span class="req">*</span></label>
@@ -235,7 +223,7 @@
         </div>
 
         <div class="section">
-          <div class="section-title">&#128197; วันและเวลาการเดินทาง</div>
+          <div class="section-title">📅 วันและเวลาการเดินทาง</div>
           <div class="form-group">
             <label>วันที่-เวลาออกเดินทาง <span class="req">*</span></label>
             <div class="date-time-row">
@@ -253,7 +241,7 @@
         </div>
 
         <div class="section">
-          <div class="section-title">&#128205; รายละเอียดการเดินทาง</div>
+          <div class="section-title">📍 รายละเอียดการเดินทาง</div>
           <div class="form-group">
             <label>สถานที่ปลายทาง <span class="req">*</span></label>
             <input type="text" id="destination" placeholder="ระบุสถานที่ / พื้นที่ปลายทาง" required />
@@ -274,6 +262,10 @@
 
       </form>
     </div>
+  </div>
+
+  <div class="approve-link">
+    <a href="approve.html">🔐 หน้าอนุมัติ (สำหรับผู้มีอำนาจ)</a>
   </div>
 
   <script>
@@ -323,12 +315,12 @@
       const w = WORKERS[workerSelect.value];
       if (w) {
         document.getElementById('fullname').value = w.name;
-        document.getElementById('position').value  = w.position;
-        document.getElementById('phone').value     = w.phone;
+        document.getElementById('position').value = w.position;
+        document.getElementById('phone').value    = w.phone;
       } else {
         document.getElementById('fullname').value = '';
-        document.getElementById('position').value  = '';
-        document.getElementById('phone').value     = '';
+        document.getElementById('position').value = '';
+        document.getElementById('phone').value    = '';
       }
     });
 
@@ -363,32 +355,29 @@
       const required = ['fullname','position','phone','passengers','car','driver',
                         'departDate','departTime','returnDate','returnTime','destination','purpose'];
       if (required.some(k => !fields[k])) {
-        showToast('❌', 'กรุณากรอกข้อมูลให้ครบ', 'มีช่องที่ยังไม่ได้กรอก', true);
-        return;
+        showToast('❌', 'กรุณากรอกข้อมูลให้ครบ', 'มีช่องที่ยังไม่ได้กรอก', true); return;
       }
       const depart = new Date(fields.departDate + 'T' + fields.departTime);
       const ret    = new Date(fields.returnDate  + 'T' + fields.returnTime);
       if (ret <= depart) {
-        showToast('❌', 'วันเวลาไม่ถูกต้อง', 'วันเวลากลับต้องหลังจากวันเวลาออกเดินทาง', true);
-        return;
+        showToast('❌', 'วันเวลาไม่ถูกต้อง', 'วันเวลากลับต้องหลังจากวันเวลาออกเดินทาง', true); return;
       }
       if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-        showToast('⚠️', 'ยังไม่ได้ตั้งค่า Script URL', '', true);
-        return;
+        showToast('⚠️', 'ยังไม่ได้ตั้งค่า Script URL', '', true); return;
       }
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> กำลังบันทึก...';
+      btn.innerHTML = '<span class="spinner"></span> กำลังส่งคำขอ...';
       fields.timestamp = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
       try {
-        await fetch(SCRIPT_URL + '?' + new URLSearchParams(fields), { method: 'GET', mode: 'no-cors' });
-        showToast('✅', 'บันทึกสำเร็จ!', 'ข้อมูลการจองถูกบันทึกลง Google Sheets เรียบร้อยแล้ว', false);
+        await fetch(SCRIPT_URL + '?action=submit&' + new URLSearchParams(fields), { method: 'GET', mode: 'no-cors' });
+        showToast('✅', 'ส่งคำขอสำเร็จ!', 'รอการอนุมัติจากผู้มีอำนาจ', false);
         document.getElementById('bookingForm').reset();
         document.getElementById('fullname').value = '';
-        document.getElementById('position').value  = '';
-        document.getElementById('phone').value     = '';
+        document.getElementById('position').value = '';
+        document.getElementById('phone').value    = '';
       } catch (err) {
-        showToast('❌', 'เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่', true);
+        showToast('❌', 'เกิดข้อผิดพลาด', 'ไม่สามารถส่งคำขอได้ กรุณาลองใหม่', true);
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'ส่งคำขอจองรถ';
@@ -401,10 +390,9 @@
       document.getElementById('toastTitle').textContent = title;
       document.getElementById('toastMsg').textContent   = msg;
       toast.className = 'toast show' + (isError ? ' error' : '');
-      toast.style.borderLeftColor = isError ? '#e53e3e' : '#38a169';
+      toast.style.borderLeftColor = isError ? '#e53e3e' : '#7c3aed';
       setTimeout(() => { toast.classList.remove('show'); }, 5000);
     }
   </script>
-
 </body>
-  </html>
+</html>
