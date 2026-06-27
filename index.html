@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจองรถยนต์ | สำนักงานอุตสาหกรรมจังหวัด</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a3a6b 0%, #0d5c8a 50%, #1a7a9a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #fff;
+    }
+    .header .logo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .header .logo-icon {
+      width: 56px; height: 56px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .header h1 { font-size: 1.7rem; font-weight: 700; }
+    .header p  { font-size: 1rem; opacity: 0.85; margin-top: 4px; }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      width: 100%; max-width: 700px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(90deg, #1a3a6b, #0d5c8a);
+      color: #fff;
+      padding: 20px 32px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .card-header .icon { font-size: 24px; }
+    .card-header h2   { font-size: 1.15rem; font-weight: 600; }
+    .card-header span { font-size: 0.85rem; opacity: 0.8; }
+    .card-body { padding: 32px; }
+
+    .section-title {
+      font-size: 0.78rem; font-weight: 700;
+      color: #0d5c8a; text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 14px; padding-bottom: 6px;
+      border-bottom: 2px solid #e8f0fe;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section { margin-bottom: 28px; }
+    .row { display: flex; gap: 16px; }
+    .col { flex: 1; min-width: 0; }
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block; font-size: 0.88rem; font-weight: 600;
+      color: #2d3748; margin-bottom: 6px;
+    }
+    label .req { color: #e53e3e; margin-left: 2px; }
+
+    input[type="text"], input[type="date"], input[type="time"],
+    input[type="tel"], input[type="number"], textarea, select {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid #cbd5e0; border-radius: 10px;
+      font-size: 0.95rem; font-family: inherit; color: #2d3748;
+      background: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #0d5c8a;
+      box-shadow: 0 0 0 3px rgba(13,92,138,0.12);
+      background: #fff;
+    }
+    input[readonly] { background: #eef2f7; color: #555; cursor: not-allowed; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .date-time-row { display: flex; gap: 10px; }
+    .date-time-row .date-col { flex: 3; }
+    .date-time-row .time-col { flex: 2; }
+
+    .field-hint { font-size: 0.78rem; color: #718096; margin-top: 4px; }
+    .field-hint.ok  { color: #38a169; }
+    .field-hint.err { color: #e53e3e; }
+
+    .btn-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(90deg, #1a3a6b, #0d5c8a);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 1.05rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.03em; margin-top: 8px;
+    }
+    .btn-submit:hover  { opacity: 0.9; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .toast {
+      position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
+      background: #fff; border-left: 5px solid #38a169; border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 16px 24px; min-width: 300px; z-index: 9999;
+      display: none; align-items: center; gap: 12px;
+    }
+    .toast.show  { display: flex; animation: slideDown 0.3s ease; }
+    .toast.error { border-left-color: #e53e3e; }
+    .toast-icon { font-size: 22px; }
+    .toast-text strong { display: block; font-size: 0.95rem; }
+    .toast-text span   { font-size: 0.82rem; color: #718096; }
+
+    @keyframes slideDown {
+      from { top: 0; opacity: 0; }
+      to   { top: 28px; opacity: 1; }
+    }
+
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .config-warning {
+      background: #fff8e1; border: 1.5px solid #f6c90e;
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+      font-size: 0.85rem; color: #7b5e00; display: none;
+    }
+    .config-warning.show { display: block; }
+
+    @media (max-width: 540px) {
+      .row { flex-direction: column; }
+      .card-body { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo-bar">
+      <div class="logo-icon">&#127963;&#65039;</div>
+      <div>
+        <h1>สำนักงานอุตสาหกรรมจังหวัด</h1>
+        <p>ระบบจองรถยนต์ราชการ</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="toast-icon" id="toastIcon">&#9989;</div>
+    <div class="toast-text">
+      <strong id="toastTitle"></strong>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">&#128663;</span>
+      <div>
+        <h2>แบบฟอร์มขอใช้รถยนต์</h2>
+        <span>กรุณากรอกข้อมูลให้ครบถ้วน</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="config-warning" id="configWarning">
+        &#9888;&#65039; ยังไม่ได้ตั้งค่า Google Apps Script URL
+      </div>
+
+      <form id="bookingForm" novalidate>
+
+        <div class="section">
+          <div class="section-title">&#128100; ผู้ขอใช้รถ</div>
+          <div class="form-group">
+            <label>เลือกชื่อผู้ขอใช้รถ <span class="req">*</span></label>
+            <select id="workerSelect" required>
+              <option value="">-- เลือกชื่อ-สกุล --</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+              <input type="text" id="fullname" readonly placeholder="กรอกอัตโนมัติเมื่อเลือกชื่อ" />
+            </div>
+            <div class="col form-group">
+              <label>ตำแหน่ง <span class="req">*</span></label>
+              <input type="text" id="position" readonly placeholder="กรอกอัตโนมัติ" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label>เบอร์โทรศัพท์ <span class="req">*</span></label>
+              <input type="tel" id="phone" readonly placeholder="กรอกอัตโนมัติ" />
+            </div>
+            <div class="col form-group">
+              <label>จำนวนผู้โดยสาร <span class="req">*</span></label>
+              <input type="number" id="passengers" placeholder="จำนวนคน" min="1" max="20" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">&#128665; รถยนต์และคนขับ</div>
+          <div class="row">
+            <div class="col form-group">
+              <label>ทะเบียนรถ <span class="req">*</span></label>
+              <select id="carSelect" required>
+                <option value="">-- เลือกทะเบียนรถ --</option>
+              </select>
+            </div>
+            <div class="col form-group">
+              <label>คนขับ <span class="req">*</span></label>
+              <select id="driverSelect" required>
+                <option value="">-- เลือกคนขับ --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">&#128197; วันและเวลาการเดินทาง</div>
+          <div class="form-group">
+            <label>วันที่-เวลาออกเดินทาง <span class="req">*</span></label>
+            <div class="date-time-row">
+              <div class="date-col"><input type="date" id="departDate" required /></div>
+              <div class="time-col"><input type="time" id="departTime" required /></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>วันที่-เวลากลับ <span class="req">*</span></label>
+            <div class="date-time-row">
+              <div class="date-col"><input type="date" id="returnDate" required /></div>
+              <div class="time-col"><input type="time" id="returnTime" required /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">&#128205; รายละเอียดการเดินทาง</div>
+          <div class="form-group">
+            <label>สถานที่ปลายทาง <span class="req">*</span></label>
+            <input type="text" id="destination" placeholder="ระบุสถานที่ / พื้นที่ปลายทาง" required />
+          </div>
+          <div class="form-group">
+            <label>วัตถุประสงค์การเดินทาง <span class="req">*</span></label>
+            <textarea id="purpose" placeholder="อธิบายวัตถุประสงค์ / ภารกิจที่ต้องดำเนินการ" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>หมายเหตุเพิ่มเติม</label>
+            <input type="text" id="note" placeholder="(ถ้ามี)" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          ส่งคำขอจองรถ
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkWK3XiqS0QfDWrOnmSmsWZ2wJIn4xGrlyXV2-eC7jlhCymNmPeiG-eXvkPjLnR7L9/exec';
+
+    const WORKERS = [
+      { name: 'นางสาวลัดดาวัลย์ สันติภิญโญเลิศ', position: 'อสจ.',     phone: '087-000-0028' },
+      { name: 'นายธนาธิป เพชรสุด',                position: 'หก.นผ.',   phone: '063-068-5189' },
+      { name: 'นางวิลาวัณย์ ขจรศรี',              position: 'นวค.ปก.',  phone: '092-258-8759' },
+      { name: 'นางสาวศศิณัฏฐ์ แจ้งประจักษ์',      position: 'จพง.ชง.', phone: '089-546-2971' },
+      { name: 'นางสาวพัชรนันท์ อติกานต์ไพศาล',    position: 'จพส.ชง.', phone: '092-259-9262' },
+      { name: 'นายปิติ เลี้ยงอำนวย',              position: 'หก.รอ.',   phone: '093-594-5364' },
+      { name: 'นายศรายุทธ แก้วคง',                position: 'จตร.ชง.', phone: '089-451-7627' },
+      { name: 'นางเกสรา ไชยรส',                   position: 'หก.สอ.',   phone: '094-905-4642' },
+    ];
+
+    const CARS = [
+      '6ขฒ 8303 กรุงเทพมหานคร',
+      'กค 309 สมุทรสงคราม',
+      'กข 8152 สมุทรสงคราม',
+      'นข 881 สมุทรสงคราม',
+    ];
+
+    const DRIVERS = [
+      'นายวุฒิชัย ขันกำเหนิด',
+      'นายเชวงศักดิ์ ลังภูรี',
+    ];
+
+    function populateSelect(id, items) {
+      const sel = document.getElementById(id);
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = opt.textContent = item;
+        sel.appendChild(opt);
+      });
+    }
+
+    const workerSelect = document.getElementById('workerSelect');
+    WORKERS.forEach((w, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = w.name + ' (' + w.position + ')';
+      workerSelect.appendChild(opt);
+    });
+
+    workerSelect.addEventListener('change', () => {
+      const w = WORKERS[workerSelect.value];
+      if (w) {
+        document.getElementById('fullname').value = w.name;
+        document.getElementById('position').value  = w.position;
+        document.getElementById('phone').value     = w.phone;
+      } else {
+        document.getElementById('fullname').value = '';
+        document.getElementById('position').value  = '';
+        document.getElementById('phone').value     = '';
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('departDate').min = today;
+      document.getElementById('returnDate').min = today;
+      if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+        document.getElementById('configWarning').classList.add('show');
+      }
+      populateSelect('carSelect',    CARS);
+      populateSelect('driverSelect', DRIVERS);
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = {
+        fullname:    document.getElementById('fullname').value.trim(),
+        position:    document.getElementById('position').value.trim(),
+        phone:       document.getElementById('phone').value.trim(),
+        passengers:  document.getElementById('passengers').value.trim(),
+        car:         document.getElementById('carSelect').value,
+        driver:      document.getElementById('driverSelect').value,
+        departDate:  document.getElementById('departDate').value,
+        departTime:  document.getElementById('departTime').value,
+        returnDate:  document.getElementById('returnDate').value,
+        returnTime:  document.getElementById('returnTime').value,
+        destination: document.getElementById('destination').value.trim(),
+        purpose:     document.getElementById('purpose').value.trim(),
+        note:        document.getElementById('note').value.trim(),
+      };
+      const required = ['fullname','position','phone','passengers','car','driver',
+                        'departDate','departTime','returnDate','returnTime','destination','purpose'];
+      if (required.some(k => !fields[k])) {
+        showToast('❌', 'กรุณากรอกข้อมูลให้ครบ', 'มีช่องที่ยังไม่ได้กรอก', true);
+        return;
+      }
+      const depart = new Date(fields.departDate + 'T' + fields.departTime);
+      const ret    = new Date(fields.returnDate  + 'T' + fields.returnTime);
+      if (ret <= depart) {
+        showToast('❌', 'วันเวลาไม่ถูกต้อง', 'วันเวลากลับต้องหลังจากวันเวลาออกเดินทาง', true);
+        return;
+      }
+      if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+        showToast('⚠️', 'ยังไม่ได้ตั้งค่า Script URL', '', true);
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังบันทึก...';
+      fields.timestamp = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
+      try {
+        await fetch(SCRIPT_URL + '?' + new URLSearchParams(fields), { method: 'GET', mode: 'no-cors' });
+        showToast('✅', 'บันทึกสำเร็จ!', 'ข้อมูลการจองถูกบันทึกลง Google Sheets เรียบร้อยแล้ว', false);
+        document.getElementById('bookingForm').reset();
+        document.getElementById('fullname').value = '';
+        document.getElementById('position').value  = '';
+        document.getElementById('phone').value     = '';
+      } catch (err) {
+        showToast('❌', 'เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่', true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'ส่งคำขอจองรถ';
+      }
+    });
+
+    function showToast(icon, title, msg, isError) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent  = icon;
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent   = msg;
+      toast.className = 'toast show' + (isError ? ' error' : '');
+      toast.style.borderLeftColor = isError ? '#e53e3e' : '#38a169';
+      setTimeout(() => { toast.classList.remove('show'); }, 5000);
+    }
+  </script>
+
+</body>
+  </html>
